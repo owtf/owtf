@@ -108,13 +108,17 @@ def poutput_gen_query(session, filter_data, target_id, for_delete=False):
     if not for_delete:
         query = query.order_by(PluginOutput.plugin_key.asc())
     try:
-        if filter_data.get("offset", None):
-            if isinstance(filter_data.get("offset"), list):
-                query = query.offset(int(filter_data["offset"][0]))
-        if filter_data.get("limit", None):
-            if isinstance(filter_data.get("limit"), list):
-                query = query.limit(int(filter_data["limit"][0]))
-    except ValueError:
+        offset = filter_data.get("offset")
+        if isinstance(offset, list):
+            offset = offset[0] if offset else None
+        if offset is not None and offset != "":
+            query = query.offset(int(offset))
+        limit = filter_data.get("limit")
+        if isinstance(limit, list):
+            limit = limit[0] if limit else None
+        if limit is not None and limit != "":
+            query = query.limit(int(limit))
+    except (TypeError, ValueError):
         raise InvalidParameterType("Integer has to be provided for integer fields")
     return query
 
