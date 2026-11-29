@@ -49,9 +49,10 @@ def add_session(session, session_name):
     :return: None
     :rtype: None
     """
+    session_name = session_name[:50]
     existing_obj = session.query(Session).filter_by(name=session_name).first()
     if existing_obj is None:
-        session_obj = Session(name=session_name[:50])
+        session_obj = Session(name=session_name)
         session.add(session_obj)
         session.commit()
         Session.set_by_id(session, session_obj.id)
