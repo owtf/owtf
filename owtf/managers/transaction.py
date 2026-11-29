@@ -726,7 +726,7 @@ def get_all_transactions_dicts(
     :return: List of transaction dicts
     :rtype: `list`
     """
-    query = get_all_transactions(session, criteria, target_id)
+    query = transaction_gen_query(session, criteria, target_id)
     transaction_objs = query.all()
     return get_transaction_dicts(transaction_objs, include_raw_data)
 
