@@ -119,10 +119,11 @@ def config_gen_query(session, criteria):
             query = query.filter_by(section=criteria["section"])
         if isinstance(criteria["section"], list):
             query = query.filter(Config.section.in_(criteria["section"]))
-    if criteria.get("dirty", None):
-        if isinstance(criteria.get("dirty"), list):
-            criteria["dirty"] = criteria["dirty"][0]
-        query = query.filter_by(dirty=str2bool(criteria["dirty"]))
+    dirty = criteria.get("dirty")
+    if isinstance(dirty, list):
+        dirty = dirty[0] if dirty else None
+    if dirty is not None and dirty != "":
+        query = query.filter_by(dirty=str2bool(dirty))
     return query.order_by(Config.key)
 
 
