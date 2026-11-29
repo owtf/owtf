@@ -220,12 +220,12 @@ def update_poutput(session, plugin_group, plugin_type, plugin_code, patch_data, 
     obj = query.first()
     if obj:
         try:
-            if patch_data.get("user_rank", None):
+            if "user_rank" in patch_data:
                 if isinstance(patch_data["user_rank"], list):
                     patch_data["user_rank"] = patch_data["user_rank"][0]
                 obj.user_rank = int(patch_data["user_rank"])
                 obj.owtf_rank = -1
-            if patch_data.get("user_notes", None):
+            if "user_notes" in patch_data:
                 if isinstance(patch_data["user_notes"], list):
                     patch_data["user_notes"] = patch_data["user_notes"][0]
                 obj.user_notes = patch_data["user_notes"]
