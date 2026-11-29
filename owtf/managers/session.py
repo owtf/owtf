@@ -153,10 +153,11 @@ def session_generate_query(session, filter_data=None):
         filter_data = {}
     query = session.query(Session)
     # it doesn't make sense to search in a boolean column :P
-    if filter_data.get("active", None):
-        if isinstance(filter_data.get("active"), list):
-            filter_data["active"] = filter_data["active"][0]
-        query = query.filter_by(active=str2bool(filter_data["active"]))
+    active = filter_data.get("active")
+    if isinstance(active, list):
+        active = active[0] if active else None
+    if active is not None and active != "":
+        query = query.filter_by(active=str2bool(active))
     return query.order_by(Session.id)
 
 
