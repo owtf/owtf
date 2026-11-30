@@ -253,32 +253,33 @@ def get_transaction_model(transaction):
     :return: Transaction object
     :rtype: `Class:model.Transaction`
     """
-    response_body = None
-    binary_response = None
+    raw_body = transaction.get_raw_response_body
+    if raw_body is None:
+        raw_body = b""
+    if isinstance(raw_body, str):
+        raw_body = raw_body.encode("utf-8")
     try:
-        response_body = transaction.get_raw_response_body.encode("utf-8")
+        response_body = raw_body.decode("utf-8")
         binary_response = False
     except UnicodeDecodeError:
-        response_body = base64.b64encode(transaction.get_raw_response_body)
+        response_body = base64.b64encode(raw_body).decode("ascii")
         binary_response = True
-    finally:
-        transaction_model = Transaction(
-            url=transaction.url,
-            scope=transaction.in_scope,
-            method=transaction.method,
-            data=transaction.data,
-            time=float(transaction.time),
-            time_human=transaction.time_human,
-            local_timestamp=transaction.local_timestamp,
-            raw_request=transaction.get_raw_request,
-            response_status=transaction.get_status,
-            response_headers=transaction.get_response_headers,
-            response_body=response_body,
-            response_size=len(response_body) if response_body is not None else 0,
-            binary_response=binary_response,
-            session_tokens=json.dumps(transaction.get_session_tokens()),
-        )
-        return transaction_model
+    return Transaction(
+        url=transaction.url,
+        scope=transaction.in_scope,
+        method=transaction.method,
+        data=transaction.data,
+        time=float(transaction.time),
+        time_human=transaction.time_human,
+        local_timestamp=transaction.local_timestamp,
+        raw_request=transaction.get_raw_request,
+        response_status=transaction.get_status,
+        response_headers=transaction.get_response_headers,
+        response_body=response_body,
+        response_size=len(raw_body),
+        binary_response=binary_response,
+        session_tokens=json.dumps(transaction.get_session_tokens()),
+    )
 
 
 @target_required
