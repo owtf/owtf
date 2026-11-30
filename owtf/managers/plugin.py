@@ -51,7 +51,8 @@ def get_test_groups_config(file_path):
     test_groups = []
     config_file = FileOperations.open(file_path, "r").read().splitlines()
     for line in config_file:
-        if "#" == line[0]:
+        line = line.strip()
+        if not line or line.startswith("#"):
             continue  # Skip comments
         try:
             code, priority, descrip, hint, url = line.strip().split(" | ")
