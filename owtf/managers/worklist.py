@@ -98,8 +98,8 @@ def worklist_generate_query(session, criteria=None, for_stats=False):
         if criteria.get("id", None):
             if isinstance(criteria.get("id"), list):
                 query = query.filter(Work.target_id.in_(criteria.get("id")))
-            if isinstance(criteria.get("id"), str):
-                query = query.filter_by(target_id=int(criteria.get("id")))
+            else:
+                query = query.filter(Work.target_id == int(criteria.get("id")))
         if not for_stats:
             if criteria.get("offset", None):
                 if isinstance(criteria.get("offset"), list):
