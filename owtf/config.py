@@ -134,6 +134,8 @@ class Config(object):
         # Only when value is a string, store in replacements config.
         if isinstance(value, str):
             type = "string"
+        previous_type = "other" if type == "string" else "string"
+        self.config[previous_type].pop(key, None)
         return self.set_general_val(type, key, value)
 
     @property
