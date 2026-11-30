@@ -72,7 +72,7 @@ def get_raw_resource_list(session, resource_list):
     """
     raw_resources = session.query(Resource.resource_name, Resource.resource).filter(
         Resource.resource_type.in_(resource_list)
-    ).all()
+    ).order_by(Resource.id).all()
     return raw_resources
 
 
