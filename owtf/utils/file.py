@@ -203,7 +203,9 @@ def cleanup_target_dirs(target_url):
     :return: None
     :rtype: None
     """
-    return FileOperations.rm_tree(get_target_dir(target_url))
+    target_dir = get_target_dir(target_url)
+    if os.path.exists(target_dir):
+        return FileOperations.rm_tree(target_dir)
 
 
 def get_target_dir(target_url):
