@@ -209,7 +209,7 @@ def get_transaction(trans):
     """
     if trans:
         owtf_transaction = HTTPTransaction(None)
-        response_body = trans.response_body
+        response_body = trans.response_body if trans.response_body is not None else ""
         if trans.binary_response:
             response_body = base64.b64decode(response_body)
         owtf_transaction.set_transaction_from_db(
