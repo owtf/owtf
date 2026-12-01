@@ -46,13 +46,13 @@ class Target(Model):
     @hybrid_property
     def max_user_rank(self):
         user_ranks = [-1]
-        user_ranks += [poutput.user_rank for poutput in self.poutputs]
+        user_ranks += [poutput.user_rank for poutput in self.poutputs if poutput.user_rank is not None]
         return max(user_ranks)
 
     @hybrid_property
     def max_owtf_rank(self):
         owtf_ranks = [-1]
-        owtf_ranks += [poutput.owtf_rank for poutput in self.poutputs]
+        owtf_ranks += [poutput.owtf_rank for poutput in self.poutputs if poutput.owtf_rank is not None]
         return max(owtf_ranks)
 
     @classmethod
