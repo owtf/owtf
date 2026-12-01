@@ -38,6 +38,8 @@ class PluginOutput(Model):
 
     @hybrid_property
     def run_time(self):
+        if self.start_time is None or self.end_time is None:
+            return None
         return self.end_time - self.start_time
 
     def to_dict(self, inc_output=False):
@@ -50,9 +52,9 @@ class PluginOutput(Model):
                 pdict["output"] = json.loads(pdict["output"])
         else:
             pdict.pop("output")
-        pdict["start_time"] = self.start_time.strftime(DATE_TIME_FORMAT)
-        pdict["end_time"] = self.end_time.strftime(DATE_TIME_FORMAT)
-        pdict["run_time"] = timer.get_time_as_str(self.run_time)
+        pdict["start_time"] = self.start_time.strftime(DATE_TIME_FORMAT) if self.start_time else None
+        pdict["end_time"] = self.end_time.strftime(DATE_TIME_FORMAT) if self.end_time else None
+        pdict["run_time"] = timer.get_time_as_str(self.run_time) if self.run_time is not None else None
         return pdict
 
     __table_args__ = (UniqueConstraint("plugin_key", "target_id"),)
