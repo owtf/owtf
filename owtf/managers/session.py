@@ -32,13 +32,16 @@ def session_required(func):
 
 
 def _ensure_default_session(session):
-    """If there are no sessions, it will be deadly, so if number of sessions is zero then add a default session
+    """Ensure a session exists and an existing session is active.
 
     :return: None
     :rtype: None
     """
-    if session.query(Session).count() == 0:
+    existing_session = session.query(Session).order_by(Session.id).first()
+    if existing_session is None:
         add_session(session, "default session")
+    elif Session.get_active(session) is None:
+        Session.set_by_id(session, existing_session.id)
 
 
 def add_session(session, session_name):
