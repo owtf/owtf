@@ -203,22 +203,22 @@ def plugin_gen_query(session, criteria):
     group when they are mirrored into this table.
     """
     query = session.query(Plugin).outerjoin(TestGroup, Plugin.code == TestGroup.code)
-    if criteria.get("type", None):
+    if criteria.get("type") is not None and criteria["type"] != "":
         if isinstance(criteria["type"], str):
             query = query.filter(Plugin.type == criteria["type"])
         if isinstance(criteria["type"], list):
             query = query.filter(Plugin.type.in_(criteria["type"]))
-    if criteria.get("group", None):
+    if criteria.get("group") is not None and criteria["group"] != "":
         if isinstance(criteria["group"], str):
             query = query.filter(Plugin.group == criteria["group"])
         if isinstance(criteria["group"], list):
             query = query.filter(Plugin.group.in_(criteria["group"]))
-    if criteria.get("code", None):
+    if criteria.get("code") is not None and criteria["code"] != "":
         if isinstance(criteria["code"], str):
             query = query.filter(Plugin.code == criteria["code"])
         if isinstance(criteria["code"], list):
             query = query.filter(Plugin.code.in_(criteria["code"]))
-    if criteria.get("name", None):
+    if criteria.get("name") is not None and criteria["name"] != "":
         if isinstance(criteria["name"], str):
             query = query.filter(Plugin.name == criteria["name"])
         if isinstance(criteria["name"], list):
