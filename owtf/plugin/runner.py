@@ -99,10 +99,11 @@ class PluginRunner(object):
         self.portwaves = self.options["port_waves"]
         self.simulation = self.options.get("Simulation", None)
         self.scope = self.options["scope"]
-        self.only_plugins = self.options["only_plugins"]
-        self.except_plugins = self.options["except_plugins"]
+        self.only_plugins = self.options.get("only_plugins")
+        self.except_plugins = self.options.get("except_plugins")
+        self.only_plugins_list = self.validate_format_plugin_list(session=self.session, plugin_codes=self.only_plugins)
         self.except_plugins_list = self.validate_format_plugin_list(
-            session=self.session, plugin_codes=self.only_plugins
+            session=self.session, plugin_codes=self.except_plugins
         )
         # For special plugin types like "quiet" -> "semi_passive" + "passive"
         if isinstance(self.options.get("plugin_type"), str):
@@ -288,7 +289,7 @@ class PluginRunner(object):
         """
         chosen = True
         reason = "not-specified"
-        if plugin["group"] == self.plugin_group:
+        if self.plugin_group is None or plugin["group"] == self.plugin_group:
             # Skip plugins not present in the white-list defined by the user.
             if self.only_plugins_list and plugin["code"] not in self.only_plugins_list:
                 chosen = False
