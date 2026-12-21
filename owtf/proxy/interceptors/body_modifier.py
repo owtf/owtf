@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 class BodyModifier(BaseInterceptor):
     """Interceptor for modifying HTTP request/response bodies."""
 
+    config_fields = ("search_replace", "body_prepend", "body_append", "content_type_filters")
+
     def __init__(
         self,
         search_replace: Optional[Dict[str, str]] = None,

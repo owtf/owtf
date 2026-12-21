@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 class HeaderModifier(BaseInterceptor):
     """Interceptor for modifying HTTP headers."""
 
+    config_fields = ("headers_to_add", "headers_to_remove", "headers_to_modify")
+
     def __init__(
         self,
         headers_to_add: Optional[Dict[str, str]] = None,

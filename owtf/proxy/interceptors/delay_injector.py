@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 class DelayInjector(BaseInterceptor):
     """Interceptor for injecting delays in requests and responses."""
 
+    config_fields = ("request_delay", "response_delay", "jitter", "delay_conditions")
+
     def __init__(
         self,
         request_delay: Optional[Union[float, tuple]] = None,
