@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 class BaseInterceptor(ABC):
     """Base class for all interceptors."""
 
+    # Names of the settings that set_config() copies to attributes
+    config_fields = ()
+
     def __init__(self, name: str, enabled: bool = True, priority: int = 100):
         """
         Initialize the interceptor.
@@ -43,8 +46,11 @@ class BaseInterceptor(ABC):
         return self.enabled
 
     def set_config(self, config: Dict[str, Any]):
-        """Set configuration for the interceptor."""
-        self.config = config
+        """Update the configuration and the settings used by the interceptor."""
+        for field in self.config_fields:
+            if field in config:
+                setattr(self, field, config[field])
+        self.config = {**self.config, **config}
         logger.debug(f"Configuration set for interceptor '{self.name}': {config}")
 
     def get_config(self) -> Dict[str, Any]:

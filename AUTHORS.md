@@ -43,6 +43,7 @@ OWASP OWTF much better:
  * Mennouchi Islam Azeddine @islamoc
  * Michael Fitzpatrick
  * Michael Kohl @citizen428
+ * @muin-s
  * @nlfox
  * Nicolas Gégoire @Agarri_FR - http://www.agarri.com
  * Nishaanth Gunasekaran

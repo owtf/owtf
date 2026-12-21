@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 class URLRewriter(BaseInterceptor):
     """Interceptor for rewriting URLs in requests."""
 
+    config_fields = ("url_patterns", "query_param_modifications", "path_modifications")
+
     def __init__(
         self,
         url_patterns: Optional[Dict[str, str]] = None,
