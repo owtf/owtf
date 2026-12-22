@@ -113,11 +113,21 @@ class FileLock(object):
             When working in a `with` statement, this gets automatically
             called at the end.
 
+        Only the instance that acquired the lock may delete the lockfile:
+        releasing an instance that does not hold the lock is a no-op (it
+        previously deleted another holder's lockfile), and releasing twice
+        does not raise FileNotFoundError.
+
         :return: None
         :rtype: None
         """
+        if not self.is_locked:
+            return
         self.is_locked = False
-        os.unlink(self.lockfile)
+        try:
+            os.unlink(self.lockfile)
+        except FileNotFoundError:
+            pass
 
     def __enter__(self):
         """ Activated when used in the with statement.
@@ -136,14 +146,22 @@ class FileLock(object):
         """ Make sure this ``FileLock`` instance doesn't leave a .lock file
             lying around.
         """
-        if self.is_locked:
-            self.release()
+        try:
+            if getattr(self, "is_locked", False):
+                self.release()
+        except Exception:
+            # Interpreter shutdown may have torn down the os module; a
+            # destructor must never raise.
+            pass
 
     def purge(self):
         """
         For debug purposes only.  Removes the lock file from the hard disk.
         """
         if os.path.exists(self.lockfile):
-            self.release()
+            # purge() is the explicit escape hatch: remove the lockfile
+            # even if this instance is not the current holder.
+            self.is_locked = False
+            os.unlink(self.lockfile)
             return True
         return False
