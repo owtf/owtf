@@ -9,6 +9,8 @@ import logging
 import os
 import re
 from collections import defaultdict
+from urllib.parse import parse_qsl
+
 import six
 
 from owtf.settings import REPLACEMENT_DELIMITER
@@ -281,21 +283,22 @@ def is_convertable(value, conv):
 
 
 def str_to_dict(string):
-    """Convert a string to a dict
+    """Convert an urlencoded string (``a=1&b=2``) to a dict.
+
+    Values may contain ``=`` (e.g. base64 padding) or the ``&`` separator
+    encoding; splitting on every ``=`` previously corrupted such bodies,
+    e.g. ``token=abc==&next=/x?y=1`` became
+    ``{'token': 'abc', '': '&next', '/x?y': '1'}``. Percent-escapes and
+    ``+`` are decoded, blank values are kept, and a repeated key keeps
+    its last value. Empty/None input yields an empty dict.
 
     :param string: String to convert
     :type string: `str`
     :return: Resultant dict
     :rtype: `dict`
     """
-    dict = defaultdict(list)
-    count = 0
-    prev_item = ""
-    for item in string.strip().split("="):
-        if count % 2 == 1:  # Key.
-            dict[prev_item] = item
-        else:  # Value.
-            dict[item] = ""
-            prev_item = item
-        count += 1
-    return dict
+    if not string:
+        return {}
+    if isinstance(string, bytes):
+        string = string.decode("utf-8", "replace")
+    return dict(parse_qsl(string, keep_blank_values=True))
