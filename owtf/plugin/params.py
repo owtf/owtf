@@ -55,13 +55,10 @@ class PluginParams(object):
                 )
                 return False
             arg_name = chunks[0]
-            try:
-                arg_val = arg.replace(arg_name, "")[1:]
-            except ValueError:
-                Error.add_error(
-                    self.session, "USER ERROR: {!s} arguments should be in NAME=VALUE format".format(arg_name), "user"
-                )
-                return False
+            # Split only on the first "=" so values containing the argument
+            # name or further "=" characters (e.g. TARGET=http://x/?q=TARGET
+            # or a base64 token ending in "==") are preserved verbatim.
+            arg_val = arg.partition("=")[2]
             self.args[arg_name] = arg_val
         return True
 
@@ -239,7 +236,7 @@ class PluginParams(object):
                 ),
                 trace="",
             )
-            return self.ret_arg_error(True, plugin)
+            return self.ret_arg_error(False, plugin)
         if "Description" not in full_args_list:
             Error.add_error(
                 self.session, "OWTF PLUGIN BUG: {!s}  requires a Description".format(self.show_plugin(plugin)), trace=""
@@ -261,7 +258,10 @@ class PluginParams(object):
             return self.no_args
         args_str = []
         for arg_name, arg_val in list(all_args.items()):
-            args_str.append(arg_name + "=" + str(self.args[arg_name]))
+            # Use the resolved value from all_args: config-defaulted args are
+            # not present in self.args, where the defaultdict would silently
+            # yield "[]" instead of the defaulted value.
+            args_str.append(arg_name + "=" + str(arg_val))
             all_args[arg_name] = arg_val
         plugin["args"] = " ".join(args_str)  # Record arguments in plugin dictionary
         return [all_args]
