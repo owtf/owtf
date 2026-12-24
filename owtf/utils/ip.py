@@ -19,23 +19,25 @@ def get_ips_from_hostname(hostname):
     :return: IP addresses of the target hostname as a list
     :rtype: `list`
     """
-    ip = ""
     # IP validation based on @marcwickenden's pull request, thanks!
     for sck in [socket.AF_INET, socket.AF_INET6]:
         try:
             socket.inet_pton(sck, hostname)
-            ip = hostname
-            break
+            return [hostname]
         except socket.error:
             continue
-    if not ip:
-        try:
-            ip = socket.gethostbyname(hostname)
-        except socket.gaierror:
-            raise UnresolvableTargetException("Unable to resolve: '{!s}'".format(hostname))
+    try:
+        # getaddrinfo returns every A and AAAA record, unlike gethostbyname which gives one IPv4 address
+        addresses = socket.getaddrinfo(hostname, None, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        raise UnresolvableTargetException("Unable to resolve: '{!s}'".format(hostname))
 
-    ipchunks = ip.strip().split("\n")
-    return ipchunks
+    ips = []
+    for _family, _type, _proto, _canonname, sockaddr in addresses:
+        ip = sockaddr[0].split("%")[0]  # drop the scope id of link-local IPv6 addresses
+        if ip not in ips:
+            ips.append(ip)
+    return ips
 
 
 def get_ip_from_hostname(hostname):
