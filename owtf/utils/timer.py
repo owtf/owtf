@@ -71,9 +71,9 @@ class Timer(object):
         microseconds, seconds = math.modf(timedelta.total_seconds())
         seconds = int(seconds)
         milliseconds = int(microseconds * 1000)
-        hours = seconds / 3600
+        hours = seconds // 3600
         seconds -= 3600 * hours
-        minutes = seconds / 60
+        minutes = seconds // 60
         seconds -= 60 * minutes
         timer_str = ""
         if hours > 0:
@@ -95,9 +95,9 @@ class Timer(object):
         seconds, milliseconds = str(seconds_str).split(".")
         seconds = int(seconds)
         milliseconds = int(milliseconds[0:3])
-        hours = seconds / 3600
+        hours = seconds // 3600
         seconds -= 3600 * hours
-        minutes = seconds / 60
+        minutes = seconds // 60
         seconds -= 60 * minutes
         timer_str = ""
         if hours > 0:
