@@ -11,13 +11,17 @@ from owtf.lib.exceptions import FrameworkAbortException, PluginAbortException, U
 
 logger = logging.getLogger(__name__)
 
+class _PluginTimeout(BaseException):
+    """Raised by the alarm. Not an Exception, so plugin code cannot swallow it."""
+
+
 class _PluginTimeoutHandler:
     """Callable signal handler object for plugin execution timeout."""
     def __init__(self, timeout):
         self.timeout = timeout
 
     def __call__(self, signum, frame):
-        raise TimeoutError(f"Plugin execution timed out after {self.timeout}s")
+        raise _PluginTimeout(f"Plugin execution timed out after {self.timeout}s")
 
 class TimeoutResult:
     """Indicates plugin execution timed out."""
@@ -71,7 +75,7 @@ def execute_with_timeout(func, plugin, timeout=None, max_retries=None):
                 signal.alarm(0)
                 signal.signal(signal.SIGALRM, old_handler)
 
-        except TimeoutError as e:
+        except _PluginTimeout as e:
             # Don't retry on timeout - return immediately
             logger.warning("Plugin %s: %s", plugin.get("code"), str(e))
             return TimeoutResult(timeout)
