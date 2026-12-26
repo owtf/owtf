@@ -48,6 +48,7 @@ OWASP OWTF much better:
  * Nishaanth Gunasekaran
  * Parth Oberoi
  * Pau Ferrer Cid
+ * Prapti Dethe @praptidethe11
  * @notracecc
  * Rahul Pratap Singh
  * Robert Hansen @RSNake
